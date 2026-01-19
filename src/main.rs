@@ -1,3 +1,4 @@
+mod functions;
 mod matrix;
 mod tests;
 mod vector;
