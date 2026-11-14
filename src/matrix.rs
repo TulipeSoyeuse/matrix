@@ -2,7 +2,7 @@ use std::fmt::Display;
 use std::iter::Sum;
 use std::ops::{self, Index};
 
-use num::{ToPrimitive, Zero};
+use num::Zero;
 
 use crate::vector::Vector;
 
