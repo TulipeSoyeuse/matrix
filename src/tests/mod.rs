@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod struct_test {
-    use crate::vector::Vector;
+    use crate::{matrix::Matrix, vector::Vector};
 
     #[test]
     fn vector_declaration() {
@@ -9,6 +9,29 @@ mod struct_test {
         assert_eq!(v[0], 1.);
         assert_eq!(v[1], 2.);
         assert_eq!(v[2], 3.);
+    }
+
+    #[test]
+    fn identity() {
+        //test 1
+        {
+            let u: Matrix<f32> = Matrix::identity(3);
+            let v = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            assert_eq!(u, v);
+        }
+
+        //test 2
+        {
+            let u: Matrix<f32> = Matrix::identity(5);
+            let v = Matrix::from([
+                [1., 0., 0., 0., 0.],
+                [0., 1., 0., 0., 0.],
+                [0., 0., 1., 0., 0.],
+                [0., 0., 0., 1., 0.],
+                [0., 0., 0., 0., 1.],
+            ]);
+            assert_eq!(u, v);
+        }
     }
 }
 
@@ -233,6 +256,267 @@ mod exe {
             let v = Vector::from([-2., -5., 16.]);
             let w = Vector::from([17., -58., -16.]);
             assert_eq!(w, cross_product(&u, &v));
+        }
+    }
+
+    #[test]
+    fn exercice07() {
+        // vec * matrix 1
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let v = Vector::from([4., 2.]);
+            assert_eq!(&u * &v, v)
+        }
+
+        // vec * matrix 2
+        {
+            let u = Matrix::from([[2., 0.], [0., 2.]]);
+            let v = Vector::from([4., 2.]);
+            let w = Vector::from([8., 4.]);
+            assert_eq!(&u * &v, w)
+        }
+
+        // vec * matrix 3
+        {
+            let u = Matrix::from([[2., -2.], [-2., 2.]]);
+            let v = Vector::from([4., 2.]);
+            let w = Vector::from([4., -4.]);
+            assert_eq!(&u * &v, w)
+        }
+
+        // matrix * matrix 1
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let v = Matrix::from([[1., 0.], [0., 1.]]);
+            let w = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_eq!(u * v, w);
+        }
+
+        // matrix * matrix 2
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let v = Matrix::from([[2., 1.], [4., 2.]]);
+            let w = Matrix::from([[2., 1.], [4., 2.]]);
+            assert_eq!(u * v, w);
+        }
+
+        // matrix * matrix 3
+        {
+            let u = Matrix::from([[3., -5.], [6., 8.]]);
+            let v = Matrix::from([[2., 1.], [4., 2.]]);
+            let w = Matrix::from([[-14., -7.], [44., 22.]]);
+            assert_eq!(u * v, w);
+        }
+    }
+
+    #[test]
+    fn exercice08() {
+        // test 1
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_eq!(u.trace(), 2.0);
+        }
+
+        // test 2
+        {
+            let u = Matrix::from([[2., -5., 0.], [4., 3., 7.], [-2., 3., 4.]]);
+            assert_eq!(u.trace(), 9.0);
+        }
+
+        // test 3
+        {
+            let u = Matrix::from([[-2., -8., 4.], [1., -23., 4.], [0., 6., 4.]]);
+            assert_eq!(u.trace(), -21.0);
+        }
+    }
+
+    #[test]
+    fn exercice09() {
+        // test 1
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.]]);
+            let w = Matrix::from([[1., 3.], [2., 4.]]);
+            assert_eq!(u.transpose(), w);
+        }
+
+        // test 2
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.], [5., 6.], [7., 8.]]);
+            let w = Matrix::from([[1., 3., 5., 7.], [2., 4., 6., 8.]]);
+            assert_eq!(u.transpose(), w);
+        }
+
+        //test 3
+        {
+            let u = Matrix::from([
+                [4., 24., -5., 15., 0., 5.],
+                [6., 7., -1., -5., -2., -4.],
+                [19., -12., -2., 5., 8., 4.],
+                [-4., 3., 7., 6., -14., 9.],
+            ]);
+            let w = Matrix::from([
+                [4., 6., 19., -4.],
+                [24., 7., -12., 3.],
+                [-5., -1., -2., 7.],
+                [15., -5., 5., 6.],
+                [0., -2., 8., -14.],
+                [5., -4., 4., 9.],
+            ]);
+            assert_eq!(u.transpose(), w);
+        }
+    }
+
+    #[test]
+    fn exercice10() {
+        // test 1
+        {
+            let u = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            let w = Matrix::from([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+
+            assert_eq!(u.row_echelon(), w);
+        }
+
+        // test 2
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.]]);
+            let w = Matrix::from([[1.0, 0.0], [0.0, 1.0]]);
+            assert_eq!(u.row_echelon(), w);
+        }
+
+        // test 3
+        {
+            let u = Matrix::from([[1., 2.], [2., 4.]]);
+            let w = Matrix::from([[1.0, 2.0], [0.0, 0.0]]);
+            assert_eq!(u.row_echelon(), w);
+        }
+
+        // test 4
+        {
+            let u: Matrix<f32> = Matrix::from([
+                [8., 5., -2., 4., 28.],
+                [4., 2.5, 20., 4., -4.],
+                [8., 5., 1., 4., 17.],
+            ]);
+            let w: Matrix<f32> = Matrix::from([
+                [1.0, 0.625, 0.0, 0.0, -12.1666667],
+                [0.0, 0.0, 1.0, 0.0, -3.6666667],
+                [0.0, 0.0, 0.0, 1.0, 29.5],
+            ]);
+            assert_relative_eq!(u.row_echelon(), w, epsilon = 1e-6);
+        }
+    }
+
+    #[test]
+    fn exercice11() {
+        // test 2x2
+        {
+            let u = Matrix::from([[1., -1.], [-1., 1.]]);
+            assert_eq!(u.determinant(), 0.);
+        }
+
+        // test 3x3 1
+        {
+            let u = Matrix::from([[2., 0., 0.], [0., 2., 0.], [0., 0., 2.]]);
+            assert_eq!(u.determinant(), 8.);
+        }
+
+        // test 3x3 2
+        {
+            let u = Matrix::from([[1., 2., 3.], [4., 5., 6.], [7., 8., 9.]]);
+            assert_eq!(u.determinant(), 0.);
+        }
+
+        // test 3x3 3
+        {
+            let u = Matrix::from([[8., 5., -2.], [4., 7., 20.], [7., 6., 1.]]);
+            assert_eq!(u.determinant(), -174.);
+        }
+
+        // test 4x4 1
+        {
+            let u = Matrix::from([
+                [8., 5., -2., 4.],
+                [4., 2.5, 20., 4.],
+                [8., 5., 1., 4.],
+                [28., -4., 17., 1.],
+            ]);
+            assert_eq!(u.determinant(), 1032.);
+        }
+
+        // test 4x4 2
+        {
+            let u = Matrix::from([
+                [4., -2., 7., 8.],
+                [12., 9., -15., 0.],
+                [7., -3., -21., 14.],
+                [7., -3., 2., -8.],
+            ]);
+            assert_eq!(u.determinant(), 41202.);
+        }
+    }
+
+    #[test]
+    fn exercice12() {
+        // test 1
+        {
+            let u = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            let w = Matrix::from([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+
+            assert_eq!(u.inverse(), Ok(w));
+        }
+        // test 2
+        {
+            let u = Matrix::from([[2., 0., 0.], [0., 2., 0.], [0., 0., 2.]]);
+            let w = Matrix::from([[0.5, 0.0, 0.0], [0.0, 0.5, 0.0], [0.0, 0.0, 0.5]]);
+
+            assert_eq!(u.inverse(), Ok(w));
+        }
+
+        // test 3
+        {
+            let u = Matrix::from([[8., 5., -2.], [4., 7., 20.], [7., 6., 1.]]);
+            let w = Matrix::from([
+                [0.649425287, 0.097701149, -0.655172414],
+                [-0.781609195, -0.126436782, 0.965517241],
+                [0.143678161, 0.074712644, -0.206896552],
+            ]);
+            assert_relative_eq!(u.inverse().unwrap(), w, epsilon = 1e-6);
+        }
+
+        // test 4
+        {
+            let u = Matrix::from([
+                [8., 1., -2., 5.],
+                [-3., 1., 0., -3.],
+                [7., -1., 3., 4.],
+                [1., -1., -2., 5.],
+            ]);
+            let w: Matrix<f32> = Matrix::from([
+                [2. / 23., -1. / 2., -3. / 23., -13. / 46.],
+                [9. / 46., 7. / 4., 21. / 46., 45. / 92.],
+                [-5. / 46., 3. / 4., 19. / 46., 21. / 92.],
+                [-1. / 46., 3. / 4., 13. / 46., 41. / 92.],
+            ]);
+            assert_relative_eq!(u.inverse().unwrap(), w);
+        }
+    }
+
+    #[test]
+    fn exercice13() {
+        // test 1
+        {
+            let u = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            assert_eq!(u.rank(), 3);
+        }
+        // test 2
+        {
+            let u = Matrix::from([[1., 2., 0., 0.], [2., 4., 0., 0.], [-1., 2., 1., 1.]]);
+            assert_eq!(u.rank(), 2);
+        }
+        // test 3
+        {
+            let u = Matrix::from([[8., 5., -2.], [4., 7., 20.], [7., 6., 1.], [21., 18., 7.]]);
+            assert_eq!(u.rank(), 3);
         }
     }
 }

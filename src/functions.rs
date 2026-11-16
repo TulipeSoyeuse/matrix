@@ -9,6 +9,7 @@ use crate::vector::Vector;
 
 /// exercice 01 -> linear combinaison beetween a list of Vector<K> and coefs
 /// the two arguments must be of the same lengh by generic implementation constrains
+#[allow(dead_code)]
 pub fn linear_combination<K, const N: usize>(
     u: &[Vector<K>; N],
     coefs: &[K; N],
@@ -26,6 +27,7 @@ where
     }
 }
 
+#[allow(dead_code)]
 /// exercice 2 -> linear interpolation
 pub fn lerp<V>(u: V, v: V, t: f32) -> V
 where
@@ -34,6 +36,7 @@ where
     u * (1. - t) + v * t
 }
 
+#[allow(dead_code)]
 /// exercice 05 -> compute cosine between two vector `u` and `v`
 pub fn angle_cos<K>(u: &Vector<K>, v: &Vector<K>) -> f32
 where
@@ -42,6 +45,7 @@ where
     (u * v).to_f32().expect("cannot convert to f32") / (u.norm() * v.norm())
 }
 
+#[allow(dead_code)]
 /// exercice 06 -> compute cross product
 pub fn cross_product<K>(u: &Vector<K>, v: &Vector<K>) -> Vector<K>
 where
