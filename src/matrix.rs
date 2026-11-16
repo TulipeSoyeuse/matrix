@@ -172,7 +172,8 @@ impl<K: Display> Display for Matrix<K> {
             }
         }
         write!(f, "]")?;
-        write!(f, "\nline(m):{}, col(n):{}\n", self.m, self.n)
+        write!(f, "\nline(m):{}, col(n):{}\n", self.m, self.n)?;
+        Ok(())
     }
 }
 

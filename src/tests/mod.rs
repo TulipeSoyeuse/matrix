@@ -66,7 +66,6 @@ mod exe {
             let w = Vector::from([4., 6.]); // result
             assert_eq!(u * 2., w);
         }
-
         // matrix
         // test 1
         {
