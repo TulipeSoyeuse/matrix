@@ -403,6 +403,23 @@ mod exe {
             ]);
             assert_relative_eq!(u.row_echelon(), w, epsilon = 1e-6);
         }
+
+        // test 5
+        {
+            let u: Matrix<f32> = Matrix::from([
+                [3., 0., -3., 6.],
+                [2., 0., -4., 2.],
+                [0., 1., 1., 3.],
+                [1., 1., -2., 1.],
+            ]);
+            let w: Matrix<f32> = Matrix::from([
+                [1., 0., 0., 0.],
+                [0., 1., 0., 0.],
+                [0., 0., 1., 0.],
+                [0., 0., 0., 1.],
+            ]);
+            assert_relative_eq!(u.row_echelon(), w, epsilon = 1e-6);
+        }
     }
 
     #[test]

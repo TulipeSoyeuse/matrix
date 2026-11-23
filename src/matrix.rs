@@ -2,7 +2,7 @@ use std::fmt::{Debug, Display};
 use std::iter::Sum;
 use std::ops::{self, Add, AddAssign, Div, Index, Mul, Sub};
 
-use approx::{AbsDiffEq, RelativeEq, relative_eq};
+use approx::{AbsDiffEq, RelativeEq};
 use num::{One, Signed, Zero};
 
 use crate::vector::Vector;
@@ -112,6 +112,11 @@ impl<K: Copy, const N: usize, const M: usize> From<[[K; N]; M]> for Matrix<K> {
 
 impl<K> From<Vec<Vec<K>>> for Matrix<K> {
     fn from(value: Vec<Vec<K>>) -> Self {
+        // size check
+        assert!(value.len() > 1);
+        for i in value.iter() {
+            assert!(i.len() > 1)
+        }
         Matrix {
             n: value[0].len(),
             m: value.len(),
@@ -135,6 +140,11 @@ where
     K: Copy,
 {
     fn from(value: &Vec<Vec<K>>) -> Self {
+        // size check
+        assert!(value.len() > 1);
+        for i in value.iter() {
+            assert!(i.len() > 1)
+        }
         Matrix {
             n: value[0].len(),
             m: value.len(),
@@ -315,7 +325,7 @@ where
         if self.n != rhs.m {
             panic!(
                 "matrix size don't match for porduct ({},{}) : ({},{})",
-                self.m, self.n, rhs.m, self.n
+                self.m, self.n, rhs.m, rhs.n
             )
         }
 
@@ -401,7 +411,6 @@ where
     }
 }
 
-// row echelon form
 impl<K> Matrix<K>
 where
     K: Copy
@@ -409,7 +418,8 @@ where
         + One
         + Signed
         + PartialEq
-        + RelativeEq
+        + PartialOrd
+        + RelativeEq<Epsilon = K>
         + Add
         + Mul
         + Sub
@@ -417,136 +427,125 @@ where
         + Display
         + Debug,
 {
-    fn swap(&mut self, index1: usize, index2: usize) {
-        self.val.swap(index1, index2);
-    }
-
-    fn row_addition(&mut self, index: [usize; 2], scalar: [K; 2]) {
-        self.val[index[0]] = self.val[index[0]]
-            .iter()
-            .zip(self.val[index[1]].iter())
-            .map(|(&v, &w)| scalar[0] * v + scalar[1] * w)
-            .collect();
-    }
-
-    fn row_product_by(&mut self, row: usize, val: K) {
-        self.val[row] = self.val[row].iter().map(|&w| val * w).collect();
-    }
-
     pub fn row_echelon(&self) -> Matrix<K> {
         let mut res = self.clone();
-        let mut pivot_row = 0;
+        let (rows, cols) = (res.m, res.n);
 
-        for pivot_col in 0..res.n {
-            if pivot_row >= res.m {
+        let mut max_abs = K::zero();
+        for row in &res.val {
+            for &x in row {
+                if x.abs() > max_abs {
+                    max_abs = x.abs();
+                }
+            }
+        }
+        let mut dim = K::zero();
+        for _ in 0..rows.max(cols) {
+            dim = dim + K::one();
+        }
+
+        // init tolerance and zero check
+        let tol = K::default_epsilon() * max_abs * dim;
+        let is_zero = |x: K| x.abs() <= tol;
+
+        let mut pivot_row = 0;
+        for pivot_col in 0..cols {
+            if pivot_row >= rows {
                 break;
             }
 
-            // -- col check --
-            let mut r = pivot_row;
-            while r < res.m
-                && res.val[r][pivot_col].relative_eq(
-                    &K::zero(),
-                    K::default_epsilon(),
-                    K::default_epsilon(),
-                )
-            {
-                r += 1;
+            // find largest value in a row
+            let mut best = pivot_row;
+            for r in (pivot_row + 1)..rows {
+                if res.val[r][pivot_col].abs() > res.val[best][pivot_col].abs() {
+                    best = r;
+                }
             }
-            if r == res.m {
+
+            // best col is 0 -> clean
+            if is_zero(res.val[best][pivot_col]) {
+                for r in pivot_row..rows {
+                    res.val[r][pivot_col] = K::zero();
+                }
                 continue;
             }
-            // ------
 
-            if r != pivot_row {
-                res.swap(r, pivot_row);
-            }
+            res.val.swap(best, pivot_row);
 
+            // normalize the pivot row
             let pivot = res.val[pivot_row][pivot_col];
-            for row in (pivot_row + 1)..res.m {
-                let factor = res.val[row][pivot_col] / pivot;
+            for c in pivot_col..cols {
+                res.val[pivot_row][c] = res.val[pivot_row][c] / pivot;
+            }
+            res.val[pivot_row][pivot_col] = K::one();
 
-                if factor.relative_eq(&K::zero(), K::default_epsilon(), K::default_epsilon()) {
+            // eliminate column in every other row
+            for r in 0..rows {
+                if r == pivot_row {
                     continue;
                 }
-                res.row_addition([row, pivot_row], [K::one(), -factor]);
-            }
-            let pivot = res.val[pivot_row][pivot_col];
-            // self check
-            if !pivot.relative_eq(&K::one(), K::default_epsilon(), K::default_epsilon()) {
-                res.row_product_by(pivot_row, K::one() / pivot);
-            }
-
-            for rollback_line in 0..pivot_row {
-                let val = res.val[rollback_line][pivot_col];
-                if !val.relative_eq(&K::zero(), K::default_epsilon(), K::default_epsilon()) {
-                    // println!("L{}:{:?}", rollback_line, res.val[rollback_line]);
-                    // println!(
-                    //     "reducing L{}: {} * {} + {} * ({})",
-                    //     rollback_line,
-                    //     rollback_line,
-                    //     pivot_row,
-                    //     K::one(),
-                    //     -val
-                    // );
-                    res.row_addition([rollback_line, pivot_row], [K::one(), -val]);
-                    // println!("reduced L{}:{:?}", rollback_line, res.val[rollback_line]);
+                let factor = res.val[r][pivot_col];
+                if factor.is_zero() {
+                    continue;
                 }
+                for c in pivot_col..cols {
+                    res.val[r][c] = res.val[r][c] - factor * res.val[pivot_row][c];
+                }
+                res.val[r][pivot_col] = K::zero();
             }
 
             pivot_row += 1;
+        }
+
+        // set exact zero
+        for row in res.val.iter_mut() {
+            for x in row.iter_mut() {
+                if is_zero(*x) {
+                    *x = K::zero();
+                }
+            }
         }
 
         res
     }
 
     pub fn inverse(&self) -> Result<Matrix<K>, &'static str> {
-        // -----
-        let fusion = || {
-            let mut res = vec![Vec::new(); self.n];
-            let identity = Matrix::identity(self.n);
-
-            for i in 0..self.n {
-                res[i].append(&mut self.val[i].clone());
-                res[i].append(&mut identity.val[i].clone());
-            }
-
-            let v = Matrix::from(res);
-            println!("post fusion: {}", v);
-            v
-        };
-        let break_m = |m: Matrix<K>| {
-            println!("pre break: {}", m);
-            let mut res = vec![Vec::new(); self.n];
-            println!("range: {} - {}", (self.m / 2), self.m,);
-            for i in 0..m.m {
-                for j in (m.n / 2)..m.n {
-                    println!("i: {}, j: {}", i, j);
-                    res[i].push(m[(i, j)]);
-                }
-            }
-            let v = Matrix::from(res);
-            println!("post break: {}", v);
-            v
-        };
-        // -----
-
         if !self.is_squared() {
-            Err("not squared")
-        } else if relative_eq!(self.determinant(), K::zero()) {
-            Err("singular matrix, cannot compute inverse")
-        } else {
-            Ok(break_m(fusion().row_echelon()))
+            return Err("not squared");
         }
+
+        let id: Matrix<K> = Matrix::identity(self.n);
+        let rows: Vec<Vec<K>> = (0..self.n)
+            .map(|i| {
+                let mut r = self.val[i].clone();
+                r.extend_from_slice(&id.val[i]);
+                r
+            })
+            .collect();
+        let reduced = Matrix::from(rows).row_echelon();
+        for i in 0..self.n {
+            if !reduced[(i, i)].relative_eq(&K::one(), K::default_epsilon(), K::default_epsilon()) {
+                return Err("singular matrix, cannot compute inverse");
+            }
+        }
+        Ok(Matrix::from(
+            reduced
+                .val
+                .iter()
+                .map(|r| r[self.n..].to_vec())
+                .collect::<Vec<_>>(),
+        ))
     }
 
     pub fn rank(&self) -> usize {
         self.row_echelon()
             .val
             .iter()
-            //.inspect(|f| println!("about to map row: {:?}", f))
-            .map(|row| row.iter().all(|&el| el == K::zero()))
-            //.inspect(|f| println!("map result: {}", f))
+            .map(|row| {
+                row.iter().all(|&el| {
+                    el.relative_eq(&K::zero(), K::default_epsilon(), K::default_epsilon())
+                })
+            })
             .fold(self.m, |acc, bo| acc - bo as usize)
     }
 }
