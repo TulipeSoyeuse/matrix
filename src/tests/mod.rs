@@ -536,3 +536,819 @@ mod exe {
         }
     }
 }
+
+// tests from the evaluation scale
+#[cfg(test)]
+mod eval {
+    use approx::assert_relative_eq;
+
+    use crate::functions::{angle_cos, cross_product, lerp, linear_combination};
+    use crate::matrix::Matrix;
+    use crate::vector::Vector;
+
+    #[test]
+    fn exercice00() {
+        // vector add
+        // test 1
+        {
+            let u = Vector::from([0., 0.]);
+            let v = Vector::from([0., 0.]);
+            let w = Vector::from([0., 0.]); // result
+            assert_eq!(u + v, w);
+        }
+        // test 2
+        {
+            let u = Vector::from([1., 0.]);
+            let v = Vector::from([0., 1.]);
+            let w = Vector::from([1., 1.]); // result
+            assert_eq!(u + v, w);
+        }
+        // test 3
+        {
+            let u = Vector::from([1., 1.]);
+            let v = Vector::from([1., 1.]);
+            let w = Vector::from([2., 2.]); // result
+            assert_eq!(u + v, w);
+        }
+        // test 4
+        {
+            let u = Vector::from([21., 21.]);
+            let v = Vector::from([21., 21.]);
+            let w = Vector::from([42., 42.]); // result
+            assert_eq!(u + v, w);
+        }
+        // test 5
+        {
+            let u = Vector::from([-21., 21.]);
+            let v = Vector::from([21., -21.]);
+            let w = Vector::from([0., 0.]); // result
+            assert_eq!(u + v, w);
+        }
+        // test 6
+        {
+            let u = Vector::from([0., 1., 2., 3., 4., 5., 6., 7., 8., 9.]);
+            let v = Vector::from([9., 8., 7., 6., 5., 4., 3., 2., 1., 0.]);
+            let w = Vector::from([9., 9., 9., 9., 9., 9., 9., 9., 9., 9.]); // result
+            assert_eq!(u + v, w);
+        }
+
+        // matrix add
+        // test 1
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            let v = Matrix::from([[0., 0.], [0., 0.]]);
+            let w = Matrix::from([[0., 0.], [0., 0.]]); // result
+            assert_eq!(u + v, w);
+        }
+        // test 2
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let v = Matrix::from([[0., 0.], [0., 0.]]);
+            let w = Matrix::from([[1., 0.], [0., 1.]]); // result
+            assert_eq!(u + v, w);
+        }
+        // test 3
+        {
+            let u = Matrix::from([[1., 1.], [1., 1.]]);
+            let v = Matrix::from([[1., 1.], [1., 1.]]);
+            let w = Matrix::from([[2., 2.], [2., 2.]]); // result
+            assert_eq!(u + v, w);
+        }
+        // test 4
+        {
+            let u = Matrix::from([[21., 21.], [21., 21.]]);
+            let v = Matrix::from([[21., 21.], [21., 21.]]);
+            let w = Matrix::from([[42., 42.], [42., 42.]]); // result
+            assert_eq!(u + v, w);
+        }
+
+        // vector sub
+        // test 1
+        {
+            let u = Vector::from([0., 0.]);
+            let v = Vector::from([0., 0.]);
+            let w = Vector::from([0., 0.]); // result
+            assert_eq!(u - v, w);
+        }
+        // test 2
+        {
+            let u = Vector::from([1., 0.]);
+            let v = Vector::from([0., 1.]);
+            let w = Vector::from([1., -1.]); // result
+            assert_eq!(u - v, w);
+        }
+        // test 3
+        {
+            let u = Vector::from([1., 1.]);
+            let v = Vector::from([1., 1.]);
+            let w = Vector::from([0., 0.]); // result
+            assert_eq!(u - v, w);
+        }
+        // test 4
+        {
+            let u = Vector::from([21., 21.]);
+            let v = Vector::from([21., 21.]);
+            let w = Vector::from([0., 0.]); // result
+            assert_eq!(u - v, w);
+        }
+        // test 5
+        {
+            let u = Vector::from([-21., 21.]);
+            let v = Vector::from([21., -21.]);
+            let w = Vector::from([-42., 42.]); // result
+            assert_eq!(u - v, w);
+        }
+        // test 6
+        {
+            let u = Vector::from([0., 1., 2., 3., 4., 5., 6., 7., 8., 9.]);
+            let v = Vector::from([9., 8., 7., 6., 5., 4., 3., 2., 1., 0.]);
+            let w = Vector::from([-9., -7., -5., -3., -1., 1., 3., 5., 7., 9.]); // result
+            assert_eq!(u - v, w);
+        }
+
+        // matrix sub
+        // test 1
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            let v = Matrix::from([[0., 0.], [0., 0.]]);
+            let w = Matrix::from([[0., 0.], [0., 0.]]); // result
+            assert_eq!(u - v, w);
+        }
+        // test 2
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let v = Matrix::from([[0., 0.], [0., 0.]]);
+            let w = Matrix::from([[1., 0.], [0., 1.]]); // result
+            assert_eq!(u - v, w);
+        }
+        // test 3
+        {
+            let u = Matrix::from([[1., 1.], [1., 1.]]);
+            let v = Matrix::from([[1., 1.], [1., 1.]]);
+            let w = Matrix::from([[0., 0.], [0., 0.]]); // result
+            assert_eq!(u - v, w);
+        }
+        // test 4
+        {
+            let u = Matrix::from([[21., 21.], [21., 21.]]);
+            let v = Matrix::from([[21., 21.], [21., 21.]]);
+            let w = Matrix::from([[0., 0.], [0., 0.]]); // result
+            assert_eq!(u - v, w);
+        }
+
+        // vector scale
+        // test 1
+        {
+            let u = Vector::from([0., 0.]);
+            let w = Vector::from([0., 0.]); // result
+            assert_eq!(u * 1., w);
+        }
+        // test 2
+        {
+            let u = Vector::from([1., 0.]);
+            let w = Vector::from([1., 0.]); // result
+            assert_eq!(u * 1., w);
+        }
+        // test 3
+        {
+            let u = Vector::from([1., 1.]);
+            let w = Vector::from([2., 2.]); // result
+            assert_eq!(u * 2., w);
+        }
+        // test 4
+        {
+            let u = Vector::from([21., 21.]);
+            let w = Vector::from([42., 42.]); // result
+            assert_eq!(u * 2., w);
+        }
+        // test 5
+        {
+            let u = Vector::from([42., 42.]);
+            let w = Vector::from([21., 21.]); // result
+            assert_eq!(u * 0.5, w);
+        }
+
+        // matrix scale
+        // test 1
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            let w = Matrix::from([[0., 0.], [0., 0.]]); // result
+            assert_eq!(u * 0., w);
+        }
+        // test 2
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let w = Matrix::from([[1., 0.], [0., 1.]]); // result
+            assert_eq!(u * 1., w);
+        }
+        // test 3
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.]]);
+            let w = Matrix::from([[2., 4.], [6., 8.]]); // result
+            assert_eq!(u * 2., w);
+        }
+        // test 4
+        {
+            let u = Matrix::from([[21., 21.], [21., 21.]]);
+            let w = Matrix::from([[10.5, 10.5], [10.5, 10.5]]); // result
+            assert_eq!(u * 0.5, w);
+        }
+    }
+
+    #[test]
+    fn exercice01() {
+        // test 1
+        {
+            let v = Vector::from([-42., 42.]);
+            let w = Vector::from([42., -42.]); // result
+            assert_eq!(linear_combination(&[v], &[-1.]), Ok(w));
+        }
+        // test 2
+        {
+            let v1 = Vector::from([-42.]);
+            let v2 = Vector::from([-42.]);
+            let v3 = Vector::from([-42.]);
+            let w = Vector::from([0.]); // result
+            assert_eq!(linear_combination(&[v1, v2, v3], &[-1., 1., 0.]), Ok(w));
+        }
+        // test 3
+        {
+            let v1 = Vector::from([-42., 42.]);
+            let v2 = Vector::from([1., 3.]);
+            let v3 = Vector::from([10., 20.]);
+            let w = Vector::from([-62., -8.]); // result
+            assert_eq!(linear_combination(&[v1, v2, v3], &[1., -10., -1.]), Ok(w));
+        }
+        // test 4
+        {
+            let v1 = Vector::from([-42., 100., -69.5]);
+            let v2 = Vector::from([1., 3., 5.]);
+            let w = Vector::from([-52., 70., -119.5]); // result
+            assert_eq!(linear_combination(&[v1, v2], &[1., -10.]), Ok(w));
+        }
+    }
+
+    #[test]
+    fn exercice02() {
+        // test 1
+        {
+            assert_eq!(0., lerp(0., 1., 0.));
+            assert_eq!(1., lerp(0., 1., 1.));
+            assert_eq!(21., lerp(0., 42., 0.5));
+            assert_eq!(0., lerp(-42., 42., 0.5));
+        }
+
+        // test 2
+        {
+            let w = Vector::from([0., 0.]); // result
+            assert_eq!(
+                w,
+                lerp(Vector::from([-42., 42.]), Vector::from([42., -42.]), 0.5)
+            );
+        }
+    }
+
+    #[test]
+    fn exercice03() {
+        // test 1
+        {
+            let u = Vector::from([0., 0.]);
+            let v = Vector::from([0., 0.]);
+            assert_eq!(0., u.dot(&v).unwrap());
+        }
+
+        // test 2
+        {
+            let u = Vector::from([1., 0.]);
+            let v = Vector::from([0., 0.]);
+            assert_eq!(0., u.dot(&v).unwrap());
+        }
+
+        // test 3
+        {
+            let u = Vector::from([1., 0.]);
+            let v = Vector::from([1., 0.]);
+            assert_eq!(1., u.dot(&v).unwrap());
+        }
+
+        // test 4
+        {
+            let u = Vector::from([1., 0.]);
+            let v = Vector::from([0., 1.]);
+            assert_eq!(0., u.dot(&v).unwrap());
+        }
+
+        // test 5
+        {
+            let u = Vector::from([1., 1.]);
+            let v = Vector::from([1., 1.]);
+            assert_eq!(2., u.dot(&v).unwrap());
+        }
+
+        // test 6
+        {
+            let u = Vector::from([4., 2.]);
+            let v = Vector::from([2., 1.]);
+            assert_eq!(10., u.dot(&v).unwrap());
+        }
+    }
+
+    #[test]
+    fn exercice04() {
+        // euclidean norm
+        // test 1
+        {
+            let u = Vector::from([0.]);
+            assert_eq!(0., u.norm());
+        }
+        // test 2
+        {
+            let u = Vector::from([1.]);
+            assert_eq!(1., u.norm());
+        }
+        // test 3
+        {
+            let u = Vector::from([0., 0.]);
+            assert_eq!(0., u.norm());
+        }
+        // test 4
+        {
+            let u = Vector::from([1., 0.]);
+            assert_eq!(1., u.norm());
+        }
+        // test 5
+        {
+            let u = Vector::from([2., 1.]);
+            assert_relative_eq!(2.236067977, u.norm(), epsilon = 1e-9);
+        }
+        // test 6
+        {
+            let u = Vector::from([4., 2.]);
+            assert_relative_eq!(4.472135955, u.norm(), epsilon = 1e-9);
+        }
+        // test 7
+        {
+            let u = Vector::from([-4., -2.]);
+            assert_relative_eq!(4.472135955, u.norm(), epsilon = 1e-9);
+        }
+
+        // manhattan norm
+        // test 1
+        {
+            let u = Vector::from([0.]);
+            assert_eq!(0., u.norm_1());
+        }
+        // test 2
+        {
+            let u = Vector::from([1.]);
+            assert_eq!(1., u.norm_1());
+        }
+        // test 3
+        {
+            let u = Vector::from([0., 0.]);
+            assert_eq!(0., u.norm_1());
+        }
+        // test 4
+        {
+            let u = Vector::from([1., 0.]);
+            assert_eq!(1., u.norm_1());
+        }
+        // test 5
+        {
+            let u = Vector::from([2., 1.]);
+            assert_eq!(3., u.norm_1());
+        }
+        // test 6
+        {
+            let u = Vector::from([4., 2.]);
+            assert_eq!(6., u.norm_1());
+        }
+        // test 7
+        {
+            let u = Vector::from([-4., -2.]);
+            assert_eq!(6., u.norm_1());
+        }
+
+        // supremum norm
+        // test 1
+        {
+            let u = Vector::from([0., 0.]);
+            assert_eq!(0., u.norm_inf());
+        }
+        // test 2
+        {
+            let u = Vector::from([2., 1.]);
+            assert_eq!(2., u.norm_inf());
+        }
+        // test 3
+        {
+            let u = Vector::from([-4., -2.]);
+            assert_eq!(4., u.norm_inf());
+        }
+        // test 4
+        {
+            let u = Vector::from([1., -3., 7., 2.]);
+            assert_eq!(7., u.norm_inf());
+        }
+    }
+
+    #[test]
+    fn exercice05() {
+        // test 1
+        {
+            let u = Vector::from([1., 0.]);
+            let v = Vector::from([0., 1.]);
+            assert_relative_eq!(0., angle_cos(&u, &v), epsilon = 1e-9);
+            assert_relative_eq!(0., angle_cos(&v, &u), epsilon = 1e-9);
+        }
+
+        // test 2
+        {
+            let u = Vector::from([8., 7.]);
+            let v = Vector::from([3., 2.]);
+            assert_relative_eq!(0.9914542955425437, angle_cos(&u, &v), epsilon = 1e-9);
+            assert_relative_eq!(0.9914542955425437, angle_cos(&v, &u), epsilon = 1e-9);
+        }
+
+        // test 3
+        {
+            let u = Vector::from([1., 1.]);
+            let v = Vector::from([1., 1.]);
+            assert_relative_eq!(1., angle_cos(&u, &v), epsilon = 1e-9);
+            assert_relative_eq!(1., angle_cos(&v, &u), epsilon = 1e-9);
+        }
+
+        // test 4
+        {
+            let u = Vector::from([4., 2.]);
+            let v = Vector::from([1., 1.]);
+            assert_relative_eq!(0.9486832980505138, angle_cos(&u, &v), epsilon = 1e-9);
+            assert_relative_eq!(0.9486832980505138, angle_cos(&v, &u), epsilon = 1e-9);
+        }
+
+        // test 5
+        {
+            let u = Vector::from([-7., 3.]);
+            let v = Vector::from([6., 4.]);
+            assert_relative_eq!(-0.5462677805469223, angle_cos(&u, &v), epsilon = 1e-9);
+            assert_relative_eq!(-0.5462677805469223, angle_cos(&v, &u), epsilon = 1e-9);
+        }
+    }
+
+    #[test]
+    fn exercice06() {
+        // test 1
+        {
+            let u = Vector::from([0., 0., 0.]);
+            let v = Vector::from([0., 0., 0.]);
+            let w = Vector::from([0., 0., 0.]);
+            assert_eq!(w, cross_product(&u, &v));
+        }
+
+        // test 2
+        {
+            let u = Vector::from([1., 0., 0.]);
+            let v = Vector::from([0., 0., 0.]);
+            let w = Vector::from([0., 0., 0.]);
+            assert_eq!(w, cross_product(&u, &v));
+        }
+
+        // test 3
+        {
+            let u = Vector::from([1., 0., 0.]);
+            let v = Vector::from([0., 1., 0.]);
+            let w = Vector::from([0., 0., 1.]);
+            assert_eq!(w, cross_product(&u, &v));
+        }
+
+        // test 4
+        {
+            let u = Vector::from([8., 7., -4.]);
+            let v = Vector::from([3., 2., 1.]);
+            let w = Vector::from([15., -20., -5.]);
+            assert_eq!(w, cross_product(&u, &v));
+        }
+
+        // test 5
+        {
+            let u = Vector::from([1., 1., 1.]);
+            let v = Vector::from([0., 0., 0.]);
+            let w = Vector::from([0., 0., 0.]);
+            assert_eq!(w, cross_product(&u, &v));
+        }
+
+        // test 6
+        {
+            let u = Vector::from([1., 1., 1.]);
+            let v = Vector::from([1., 1., 1.]);
+            let w = Vector::from([0., 0., 0.]);
+            assert_eq!(w, cross_product(&u, &v));
+        }
+    }
+
+    #[test]
+    fn exercice07() {
+        // vec * matrix 1
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            let v = Vector::from([4., 2.]);
+            let w = Vector::from([0., 0.]);
+            assert_eq!(&u * &v, w)
+        }
+
+        // vec * matrix 2
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            let v = Vector::from([-3., 7.]);
+            let w = Vector::from([0., 0.]);
+            assert_eq!(&u * &v, w)
+        }
+
+        // vec * matrix 3
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let v = Vector::from([4., 2.]);
+            assert_eq!(&u * &v, v)
+        }
+
+        // vec * matrix 4
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let v = Vector::from([-3., 7.]);
+            assert_eq!(&u * &v, v)
+        }
+
+        // vec * matrix 5
+        {
+            let u = Matrix::from([[1., 1.], [1., 1.]]);
+            let v = Vector::from([4., 2.]);
+            let w = Vector::from([6., 6.]);
+            assert_eq!(&u * &v, w)
+        }
+
+        // vec * matrix 6
+        {
+            let u = Matrix::from([[2., 0.], [0., 2.]]);
+            let v = Vector::from([2., 1.]);
+            let w = Vector::from([4., 2.]);
+            assert_eq!(&u * &v, w)
+        }
+
+        // vec * matrix 7
+        {
+            let u = Matrix::from([[0.5, 0.], [0., 0.5]]);
+            let v = Vector::from([4., 2.]);
+            let w = Vector::from([2., 1.]);
+            assert_eq!(&u * &v, w)
+        }
+    }
+
+    #[test]
+    fn exercice08() {
+        // test 1
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            assert_eq!(u.trace(), 0.0);
+        }
+
+        // test 2
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_eq!(u.trace(), 2.0);
+        }
+
+        // test 3
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.]]);
+            assert_eq!(u.trace(), 5.0);
+        }
+
+        // test 4
+        {
+            let u = Matrix::from([[8., -7.], [4., 2.]]);
+            assert_eq!(u.trace(), 10.0);
+        }
+
+        // test 5
+        {
+            let u = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            assert_eq!(u.trace(), 3.0);
+        }
+    }
+
+    #[test]
+    fn exercice09() {
+        // test 1
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            let w = Matrix::from([[0., 0.], [0., 0.]]);
+            assert_eq!(u.transpose(), w);
+        }
+
+        // test 2
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            let w = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_eq!(u.transpose(), w);
+        }
+
+        // test 3
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.]]);
+            let w = Matrix::from([[1., 3.], [2., 4.]]);
+            assert_eq!(u.transpose(), w);
+        }
+
+        // test 4
+        {
+            let u = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            let w = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            assert_eq!(u.transpose(), w);
+        }
+
+        // test 5
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.], [5., 6.]]);
+            let w = Matrix::from([[1., 3., 5.], [2., 4., 6.]]);
+            assert_eq!(u.transpose(), w);
+        }
+    }
+
+    #[test]
+    fn exercice10() {
+        // test 1
+        {
+            let u: Matrix<f64> = Matrix::from([[0., 0.], [0., 0.]]);
+            let w: Matrix<f64> = Matrix::from([[0., 0.], [0., 0.]]);
+            assert_relative_eq!(u.row_echelon(), w, epsilon = 1e-9);
+        }
+
+        // test 2
+        {
+            let u: Matrix<f64> = Matrix::from([[1., 0.], [0., 1.]]);
+            let w: Matrix<f64> = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_relative_eq!(u.row_echelon(), w, epsilon = 1e-9);
+        }
+
+        // test 3
+        {
+            let u: Matrix<f64> = Matrix::from([[4., 2.], [2., 1.]]);
+            let w: Matrix<f64> = Matrix::from([[1., 0.5], [0., 0.]]);
+            assert_relative_eq!(u.row_echelon(), w, epsilon = 1e-9);
+        }
+
+        // test 4
+        {
+            let u: Matrix<f64> = Matrix::from([[-7., 2.], [4., 8.]]);
+            let w: Matrix<f64> = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_relative_eq!(u.row_echelon(), w, epsilon = 1e-9);
+        }
+
+        // test 5
+        {
+            let u: Matrix<f64> = Matrix::from([[1., 2.], [4., 8.]]);
+            let w: Matrix<f64> = Matrix::from([[1., 2.], [0., 0.]]);
+            assert_relative_eq!(u.row_echelon(), w, epsilon = 1e-9);
+        }
+    }
+
+    #[test]
+    fn exercice11() {
+        // test 1
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            assert_relative_eq!(u.determinant(), 0., epsilon = 1e-9);
+        }
+
+        // test 2
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_relative_eq!(u.determinant(), 1., epsilon = 1e-9);
+        }
+
+        // test 3
+        {
+            let u = Matrix::from([[2., 0.], [0., 2.]]);
+            assert_relative_eq!(u.determinant(), 4., epsilon = 1e-9);
+        }
+
+        // test 4
+        {
+            let u = Matrix::from([[1., 1.], [1., 1.]]);
+            assert_relative_eq!(u.determinant(), 0., epsilon = 1e-9);
+        }
+
+        // test 5
+        {
+            let u = Matrix::from([[0., 1.], [1., 0.]]);
+            assert_relative_eq!(u.determinant(), -1., epsilon = 1e-9);
+        }
+
+        // test 6
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.]]);
+            assert_relative_eq!(u.determinant(), -2., epsilon = 1e-9);
+        }
+
+        // test 7
+        {
+            let u = Matrix::from([[-7., 5.], [4., 6.]]);
+            assert_relative_eq!(u.determinant(), -62., epsilon = 1e-9);
+        }
+
+        // test 8
+        {
+            let u = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            assert_relative_eq!(u.determinant(), 1., epsilon = 1e-9);
+        }
+    }
+
+    #[test]
+    fn exercice12() {
+        // test 1
+        {
+            let u: Matrix<f64> = Matrix::from([[1., 0.], [0., 1.]]);
+            let w: Matrix<f64> = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_relative_eq!(u.inverse().unwrap(), w, epsilon = 1e-9);
+        }
+
+        // test 2
+        {
+            let u: Matrix<f64> = Matrix::from([[2., 0.], [0., 2.]]);
+            let w: Matrix<f64> = Matrix::from([[0.5, 0.], [0., 0.5]]);
+            assert_relative_eq!(u.inverse().unwrap(), w, epsilon = 1e-9);
+        }
+
+        // test 3
+        {
+            let u: Matrix<f64> = Matrix::from([[0.5, 0.], [0., 0.5]]);
+            let w: Matrix<f64> = Matrix::from([[2., 0.], [0., 2.]]);
+            assert_relative_eq!(u.inverse().unwrap(), w, epsilon = 1e-9);
+        }
+
+        // test 4
+        {
+            let u: Matrix<f64> = Matrix::from([[0., 1.], [1., 0.]]);
+            let w: Matrix<f64> = Matrix::from([[0., 1.], [1., 0.]]);
+            assert_relative_eq!(u.inverse().unwrap(), w, epsilon = 1e-9);
+        }
+
+        // test 5
+        {
+            let u: Matrix<f64> = Matrix::from([[1., 2.], [3., 4.]]);
+            let w: Matrix<f64> = Matrix::from([[-2., 1.], [1.5, -0.5]]);
+            assert_relative_eq!(u.inverse().unwrap(), w, epsilon = 1e-9);
+        }
+
+        // test 6
+        {
+            let u: Matrix<f64> = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            let w: Matrix<f64> = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            assert_relative_eq!(u.inverse().unwrap(), w, epsilon = 1e-9);
+        }
+    }
+
+    #[test]
+    fn exercice13() {
+        // test 1
+        {
+            let u = Matrix::from([[0., 0.], [0., 0.]]);
+            assert_eq!(u.rank(), 0);
+        }
+        // test 2
+        {
+            let u = Matrix::from([[1., 0.], [0., 1.]]);
+            assert_eq!(u.rank(), 2);
+        }
+        // test 3
+        {
+            let u = Matrix::from([[2., 0.], [0., 2.]]);
+            assert_eq!(u.rank(), 2);
+        }
+        // test 4
+        {
+            let u = Matrix::from([[1., 1.], [1., 1.]]);
+            assert_eq!(u.rank(), 1);
+        }
+        // test 5
+        {
+            let u = Matrix::from([[0., 1.], [1., 0.]]);
+            assert_eq!(u.rank(), 2);
+        }
+        // test 6
+        {
+            let u = Matrix::from([[1., 2.], [3., 4.]]);
+            assert_eq!(u.rank(), 2);
+        }
+        // test 7
+        {
+            let u = Matrix::from([[-7., 5.], [4., 6.]]);
+            assert_eq!(u.rank(), 2);
+        }
+        // test 8
+        {
+            let u = Matrix::from([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]);
+            assert_eq!(u.rank(), 3);
+        }
+    }
+}
